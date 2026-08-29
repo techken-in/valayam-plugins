@@ -7,13 +7,8 @@ system and how it integrates with the Valayam ecosystem.
 
 ## System Overview
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────┐
-│                   valayam-platform (proprietary)                │
-│          API Gateway · Scheduling · Multi-tenant Orchestration  │
-└───────────────────────────────┬────────────────────────────────┘
-                                │ gRPC / REST
-┌───────────────────────────────▼────────────────────────────────┐
 │                     valayam (OSS engine)                        │
 │  ┌─────────────┐  ┌──────────────┐  ┌─────────────────────┐   │
 │  │  Scan API   │  │ Plugin Loader│  │  Findings Pipeline  │   │
@@ -173,6 +168,5 @@ valayam-plugins/crates/valayam-plugin-test
 | Repository | Role |
 |-----------|------|
 | [techken-in/valayam](https://github.com/techken-in/valayam) | Engine that loads and runs these plugins |
-| `techken-in/valayam-platform` | Proprietary orchestration platform |
 | [extism/extism](https://github.com/extism/extism) | WASM host runtime |
 | [extism/extism-rust-pdk](https://github.com/extism/extism/tree/main/rust) | Guest-side PDK used in plugins |

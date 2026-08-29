@@ -20,13 +20,8 @@ that runs inside the [Extism](https://extism.org/) sandbox — giving you:
 
 ### Ecosystem Relationship
 
-```
+```text
 ┌──────────────────────────────────────────────────────┐
-│              valayam-platform (proprietary)           │
-│        Orchestration, scheduling, API gateway         │
-└───────────────────────┬──────────────────────────────┘
-                        │  gRPC / REST
-┌───────────────────────▼──────────────────────────────┐
 │          valayam (OSS engine)                         │
 │   github.com/techken-in/valayam                       │
 │   Scans, findings pipeline, plugin loader             │
