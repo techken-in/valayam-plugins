@@ -1,0 +1,7 @@
+# Default WASM target for all plugin builds.
+# Build explicitly with: cargo build --target wasm32-wasip1 --release
+# [build]
+# target = "wasm32-wasip1"
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/INCREMENTAL:NO"]

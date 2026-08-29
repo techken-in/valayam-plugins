@@ -1,0 +1,17 @@
+# CODEOWNERS
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Global owner — all files
+* @techken-in
+
+# Core build infrastructure
+scripts/         @techken-in
+.cargo/          @techken-in
+Cargo.toml       @techken-in
+
+# CI/CD
+.github/         @techken-in
+
+# Documentation
+*.md             @techken-in
+docs/            @techken-in

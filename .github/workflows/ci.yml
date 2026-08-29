@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ─────────────────────────────────────────────
+  # 1. Formatting check
+  # ─────────────────────────────────────────────
+  fmt:
+    name: Rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+  # ─────────────────────────────────────────────
+  # 2. Clippy lint (host workspace)
+  # ─────────────────────────────────────────────
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy (host crates)
+        run: cargo clippy --workspace -- -D warnings -W clippy::pedantic
+
+  # ─────────────────────────────────────────────
+  # 3. Host workspace tests
+  # ─────────────────────────────────────────────
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Run tests & collect coverage
+        run: cargo llvm-cov --workspace --lcov --output-path lcov.info
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: lcov.info
+      - name: Run Integration Tests (test-runner)
+        run: |
+          cd plugins-wasm/test-runner
+          cargo test
+
+  # ─────────────────────────────────────────────
+  # 3b. Dependency & License Audit (cargo-deny)
+  # ─────────────────────────────────────────────
+  deny:
+    name: Cargo Deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cargo-deny
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  # ─────────────────────────────────────────────
+  # 4. Security audit
+  # ─────────────────────────────────────────────
+  audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rustsec/audit-check@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  # ─────────────────────────────────────────────
+  # 5. Build all WASM plugins
+  # ─────────────────────────────────────────────
+  build-wasm:
+    name: Build WASM Plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm32-wasip1
+      - name: Build all plugins
+        run: bash scripts/build-all.sh --release
+      - name: Install extism CLI for smoke tests
+        run: |
+          curl -O -L "https://github.com/extism/cli/releases/latest/download/extism-x86_64-linux-v1.6.0.tar.gz"
+          tar -xf extism-x86_64-linux-v1.6.0.tar.gz
+          sudo mv extism /usr/local/bin/
+      - name: Smoke Test WASM Plugins
+        run: bash scripts/smoke-test.sh
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-plugins
+          path: dist/
+          retention-days: 7
+
+  # ─────────────────────────────────────────────
+  # 6. DCO sign-off check (for PRs)
+  # ─────────────────────────────────────────────
+  dco:
+    name: DCO Sign-off
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check DCO sign-off
+        uses: codelytv/pr-sign-off-action@v1
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

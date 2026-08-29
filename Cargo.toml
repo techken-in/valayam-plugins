@@ -1,0 +1,43 @@
+[workspace]
+members = [
+    "plugins-wasm/*",
+    "examples/*",
+    "crates/*"
+]
+exclude = [
+    # test-runner is a host binary excluded from WASM workspace compilation
+    "plugins-wasm/test-runner",
+    # target directory is never a crate
+    "plugins-wasm/target"
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly security audit plugins for the Valayam platform"
+license = "Apache-2.0"
+repository = "https://github.com/techken-in/valayam-plugins"
+homepage = "https://github.com/techken-in/valayam-plugins"
+documentation = "https://github.com/techken-in/valayam-plugins/blob/main/README.md"
+
+[profile.release]
+strip = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[workspace.dependencies]
+# TODO: migrate to git dependency once repository is pushed
+valayam-plugin-sdk = { path = "../valayam/crates/valayam-plugin-sdk" }
+valayam-engine = { path = "../valayam/crates/valayam-engine" }
+valayam-proto = { path = "../valayam/crates/valayam-proto" }
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+extism-pdk = "1.4.1"
+prost = "0.12"
+tonic = { version = "0.11", features = ["tls", "tls-roots"] }
+tokio = { version = "1.38", features = ["full"] }
+url = "2.5"
+hex = "0.4"

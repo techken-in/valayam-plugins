@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  build:
+    name: Build & Release WASM Plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm32-wasip1-release
+
+      - name: Build all plugins
+        run: bash scripts/build-all.sh --release
+
+      - name: Verify checksums file
+        run: |
+          cd dist
+          sha256sum --check checksums.sha256
+          echo "✓ All checksums verified"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Valayam Plugins ${{ github.ref_name }}"
+          body: |
+            ## Valayam Plugins ${{ github.ref_name }}
+
+            Pre-built WebAssembly plugins compiled for `wasm32-wasip1`.
+
+            ### Installation
+
+            Download the `.wasm` files for the plugins you need and load them
+            into the Valayam engine or any Extism-compatible host.
+
+            Verify integrity with `checksums.sha256`:
+            ```bash
+            sha256sum --check checksums.sha256
+            ```
+
+            ### Changelog
+
+            See [CHANGELOG.md](https://github.com/techken-in/valayam-plugins/blob/main/CHANGELOG.md)
+            for details on what changed in this release.
+          files: |
+            dist/*.wasm
+            dist/checksums.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

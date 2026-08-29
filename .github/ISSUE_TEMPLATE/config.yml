@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Security Vulnerability
+    url: https://github.com/techken-in/valayam-plugins/security/advisories/new
+    about: Please report security vulnerabilities privately using GitHub Security Advisories.
+  - name: 💬 General Questions & Discussion
+    url: https://github.com/techken-in/valayam-plugins/discussions
+    about: Ask questions, share ideas, or discuss the project.
+  - name: 📖 Documentation
+    url: https://github.com/techken-in/valayam-plugins/blob/main/README.md
+    about: Read the project documentation first.
