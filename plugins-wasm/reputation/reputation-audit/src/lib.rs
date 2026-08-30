@@ -170,7 +170,8 @@ impl WasmScanner for ReputationAuditScanner {
             .context
             .get("BaseURL")
             .cloned()
-            .unwrap_or_else(|| "http://localhost".to_string());
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| extism_pdk::Error::msg("reputation-audit: missing required context key BaseURL"))?;
 
         let target_str = target
             .trim()

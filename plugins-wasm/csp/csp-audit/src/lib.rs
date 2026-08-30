@@ -227,7 +227,8 @@ impl WasmScanner for CspAuditScanner {
             .context
             .get("BaseURL")
             .cloned()
-            .unwrap_or_else(|| "http://localhost".to_string());
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| extism_pdk::Error::msg("csp-audit: missing required context key BaseURL"))?;
 
         let req = HttpRequest::new(&target).with_method("GET");
         let res = match extism_pdk::http::request::<()>(&req, None) {

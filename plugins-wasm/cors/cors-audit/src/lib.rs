@@ -22,7 +22,8 @@ impl WasmScanner for CorsAuditScanner {
             .context
             .get("BaseURL")
             .map(|s| s.as_str())
-            .unwrap_or("");
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| extism_pdk::Error::msg("cors-audit: missing required context key BaseURL"))?;
 
         let mut all_findings = Vec::new();
 

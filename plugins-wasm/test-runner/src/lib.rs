@@ -45,14 +45,14 @@ pub fn wasm_target_dir() -> PathBuf {
 pub fn build_wasm(package_name: &str) -> PathBuf {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap().to_path_buf();
     let status = std::process::Command::new("cargo")
-        .args(["build", "--target", "wasm32-unknown-unknown", "-p", package_name])
+        .args(["build", "--target", "wasm32-wasip1", "-p", package_name])
         .current_dir(&root)
         .status()
         .unwrap_or_else(|e| panic!("cargo build failed for {package_name}: {e}"));
     assert!(status.success(), "cargo build failed for {package_name}");
-    // We want target/wasm32-unknown-unknown/debug from the workspace root
+    // We want target/wasm32-wasip1/debug from the workspace root
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    manifest.parent().unwrap().parent().unwrap().join("target").join("wasm32-unknown-unknown").join("debug").join(&format!("{}.wasm", package_name.replace('-', "_")))
+    manifest.parent().unwrap().parent().unwrap().join("target").join("wasm32-wasip1").join("debug").join(&format!("{}.wasm", package_name.replace('-', "_")))
 }
 
 extism::host_fn!(dns_resolve(input: String) -> String {

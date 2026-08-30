@@ -3,62 +3,96 @@ use std::collections::HashMap;
 use test_runner::*;
 
 fn ctx() -> HashMap<String, String> {
-    HashMap::from([("TARGET_URL".into(), "http://localhost".into())])
+    HashMap::from([("TARGET_URL".into(), "http://example.com".into())])
 }
 
 #[test]
-fn api_unknown_template_returns_empty() {
-    let wasm = build_wasm("valayam-plugin-api-audit");
+fn api_validation_traps_on_missing_id() {
+    let wasm = build_wasm("api-audit");
     let input = WasmInput {
-        template: json!({"id": "unknown", "name": "Test"}),
+        template: json!({ "name": "Missing ID Test", "requests": [] }),
         context: ctx(),
     };
-    let out = run_plugin(&wasm, &input);
-    assert!(!out.matched);
+    
+    // Extism should trap because the `id` field is missing, calling `Error::msg`.
+    let result = std::panic::catch_unwind(|| {
+        run_plugin(&wasm, &input)
+    });
+    assert!(result.is_err(), "Expected plugin to panic/trap on missing template ID");
 }
 
 #[test]
-fn api_auth_logic_dispatch() {
-    let wasm = build_wasm("valayam-plugin-api-audit");
+fn api_validation_traps_on_missing_requests_block() {
+    let wasm = build_wasm("api-audit");
     let input = WasmInput {
-        template: json!({"id": "auth_logic_check", "name": "Auth"}),
+        template: json!({ "id": "test_id", "name": "Missing Requests Test" }),
         context: ctx(),
     };
-    let out = run_plugin(&wasm, &input);
-    assert!(!out.matched);
+    
+    // Extism should trap because the `requests` array is missing.
+    let result = std::panic::catch_unwind(|| {
+        run_plugin(&wasm, &input)
+    });
+    assert!(result.is_err(), "Expected plugin to panic/trap on missing requests block");
 }
 
 #[test]
-fn api_cred_monitor() {
-    let wasm = build_wasm("valayam-plugin-api-audit");
-    let mut c = HashMap::new();
-    c.insert("TARGET_URL".into(), "safe.com".into());
+fn api_dynamic_execution_status_matcher() {
+    let wasm = build_wasm("api-audit");
     let input = WasmInput {
-        template: json!({"id": "cred_monitor_check", "name": "Cred"}),
-        context: c,
+        template: json!({
+            "id": "status_check",
+            "info": {
+                "name": "Status Check",
+                "severity": "Info"
+            },
+            "requests": [
+                {
+                    "method": "GET",
+                    "path": "{{BaseURL}}",
+                    "matchers": [
+                        {
+                            "type": "status",
+                            "status": [200]
+                        }
+                    ]
+                }
+            ]
+        }),
+        context: ctx(), // example.com returns 200 OK
     };
+    
     let out = run_plugin(&wasm, &input);
-    assert!(!out.matched);
+    assert!(out.matched, "Expected match on 200 OK from example.com");
+    assert_eq!(out.count, 1);
+    assert_eq!(out.findings[0].template_id, "status_check");
 }
 
 #[test]
-fn api_grpc_dispatch() {
-    let wasm = build_wasm("valayam-plugin-api-audit");
+fn api_dynamic_execution_word_matcher() {
+    let wasm = build_wasm("api-audit");
     let input = WasmInput {
-        template: json!({"id": "grpc_audit_test", "name": "gRPC"}),
+        template: json!({
+            "id": "word_check",
+            "info": {
+                "name": "Word Check",
+            },
+            "requests": [
+                {
+                    "method": "GET",
+                    "path": "{{BaseURL}}",
+                    "matchers": [
+                        {
+                            "type": "word",
+                            "words": ["Example Domain"]
+                        }
+                    ]
+                }
+            ]
+        }),
         context: ctx(),
     };
+    
     let out = run_plugin(&wasm, &input);
-    assert!(!out.matched);
-}
-
-#[test]
-fn api_web3_dispatch() {
-    let wasm = build_wasm("valayam-plugin-api-audit");
-    let input = WasmInput {
-        template: json!({"id": "web3_audit_test", "name": "Web3"}),
-        context: ctx(),
-    };
-    let out = run_plugin(&wasm, &input);
-    assert!(!out.matched);
+    assert!(out.matched, "Expected body to contain 'Example Domain'");
 }

@@ -27,7 +27,8 @@ impl WasmScanner for CodeAuditScanner {
             .context
             .get("TARGET_URL")
             .map(|s| s.as_str())
-            .unwrap_or("");
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| extism_pdk::Error::msg("code-audit: missing required context key TARGET_URL"))?;
 
         let mut all_findings = Vec::new();
 

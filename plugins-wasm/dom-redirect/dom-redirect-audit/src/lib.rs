@@ -34,14 +34,8 @@ impl WasmScanner for DomRedirectAuditScanner {
             .get("BaseURL")
             .or_else(|| input.context.get("TARGET_URL"))
             .map(|v| v.to_string())
-            .unwrap_or_else(|| "http://localhost".to_string());
-        if target.is_empty() {
-            return Ok(WasmOutput {
-                matched: false,
-                count: 0,
-                findings: vec![],
-            });
-        }
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| extism_pdk::Error::msg("dom-redirect-audit: missing required context key BaseURL"))?;
 
         let req = HttpRequest::new(&target).with_method("GET");
         let res = extism_pdk::http::request::<()>(&req, None)
