@@ -1,0 +1,14 @@
+id: code_audit_demo
+info:
+  name: Code Audit Test
+  severity: Medium
+  description: E2E Test for code-audit plugin
+  compliance:
+  - standard: PCI-DSS-v4.0
+    control: Requirement-6.5.1
+  - standard: OWASP-Top10-2021
+    control: A01
+requests:
+- method: GET
+  path: '{{BaseURL}}'
+target_dir: /path/to/source

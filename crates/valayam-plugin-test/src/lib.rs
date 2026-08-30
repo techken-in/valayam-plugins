@@ -1,4 +1,4 @@
-use extism::{Plugin, PluginBuilder, Manifest, Wasm, Function, ValType, UserData};
+use extism::{Function, Manifest, Plugin, PluginBuilder, UserData, ValType, Wasm};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use valayam_engine::vpa::PluginCapability;
@@ -82,9 +82,16 @@ impl PluginTester {
     }
 
     /// Call a WASM function and return the raw bytes output.
-    pub fn call(&mut self, func_name: &str, input: impl AsRef<[u8]>) -> Result<Vec<u8>, extism::Error> {
+    pub fn call(
+        &mut self,
+        func_name: &str,
+        input: impl AsRef<[u8]>,
+    ) -> Result<Vec<u8>, extism::Error> {
         let input_bytes = input.as_ref();
-        let output = self.plugin.call::<_, &[u8]>(func_name, input_bytes).map(|b| b.to_vec())?;
+        let output = self
+            .plugin
+            .call::<_, &[u8]>(func_name, input_bytes)
+            .map(|b| b.to_vec())?;
         // Record snapshot
         self.snapshots.push((
             func_name.to_string(),
@@ -115,18 +122,35 @@ impl PluginTester {
     }
 
     /// Assert that the JSON output of `func_name(input)` contains a specific key with a specific value.
-    pub fn assert_json_field(&mut self, func_name: &str, input: &str, json_key: &str, expected_value: &str) {
-        let out = self.call_str(func_name, input)
+    pub fn assert_json_field(
+        &mut self,
+        func_name: &str,
+        input: &str,
+        json_key: &str,
+        expected_value: &str,
+    ) {
+        let out = self
+            .call_str(func_name, input)
             .unwrap_or_else(|e| panic!("Plugin call {}({:?}) failed: {}", func_name, input, e));
-        let parsed: serde_json::Value = serde_json::from_str(&out)
-            .unwrap_or_else(|e| panic!("Output of {}({:?}) is not valid JSON: {}\nGot: {}", func_name, input, e, out));
-        let actual = parsed.get(json_key)
-            .unwrap_or_else(|| panic!("JSON key '{}' not found in output of {}({:?})\nGot: {}", json_key, func_name, input, out));
+        let parsed: serde_json::Value = serde_json::from_str(&out).unwrap_or_else(|e| {
+            panic!(
+                "Output of {}({:?}) is not valid JSON: {}\nGot: {}",
+                func_name, input, e, out
+            )
+        });
+        let actual = parsed.get(json_key).unwrap_or_else(|| {
+            panic!(
+                "JSON key '{}' not found in output of {}({:?})\nGot: {}",
+                json_key, func_name, input, out
+            )
+        });
         assert_eq!(
             actual.to_string().trim_matches('"'),
             expected_value,
             "JSON field '{}' mismatch in {}({:?})",
-            json_key, func_name, input
+            json_key,
+            func_name,
+            input
         );
     }
 
@@ -150,7 +174,8 @@ impl PluginTester {
         if saved.len() != self.snapshots.len() {
             return Err(format!(
                 "Snapshot count mismatch: saved {} but got {}",
-                saved.len(), self.snapshots.len()
+                saved.len(),
+                self.snapshots.len()
             ));
         }
 

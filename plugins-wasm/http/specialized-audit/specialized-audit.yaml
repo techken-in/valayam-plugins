@@ -1,0 +1,13 @@
+id: specialized_audit_demo
+info:
+  name: Specialized Audit Test
+  severity: Medium
+  description: E2E Test for specialized-audit plugin
+  compliance:
+  - standard: PCI-DSS-v4.0
+    control: Requirement-6.5.1
+  - standard: OWASP-Top10-2021
+    control: A01
+requests:
+- method: GET
+  path: '{{BaseURL}}'

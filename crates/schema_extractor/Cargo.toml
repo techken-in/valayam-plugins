@@ -1,0 +1,29 @@
+[package]
+name = "schema_extractor"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+"oauth-audit" = { path = "../../plugins-wasm/auth-logic/oauth-audit" }
+"browser-audit" = { path = "../../plugins-wasm/browser/browser-audit" }
+"cloud-audit" = { path = "../../plugins-wasm/cloud/cloud-audit" }
+"cors-audit" = { path = "../../plugins-wasm/cors/cors-audit" }
+"csp-audit" = { path = "../../plugins-wasm/csp/csp-audit" }
+"threat-audit" = { path = "../../plugins-wasm/deep-analysis/threat-audit" }
+"dom-redirect-audit" = { path = "../../plugins-wasm/dom-redirect/dom-redirect-audit" }
+"schema-drift" = { path = "../../plugins-wasm/drift/schema-drift" }
+"recon-audit" = { path = "../../plugins-wasm/easm/recon-audit" }
+"graphql-audit" = { path = "../../plugins-wasm/graphql/graphql-audit" }
+"grpc-audit" = { path = "../../plugins-wasm/grpc/grpc-audit" }
+"header-scorecard" = { path = "../../plugins-wasm/headers/header-scorecard" }
+"api-audit" = { path = "../../plugins-wasm/http/api-audit" }
+"specialized-audit" = { path = "../../plugins-wasm/http/specialized-audit" }
+"iac-audit" = { path = "../../plugins-wasm/iac/iac-audit" }
+"iot-audit" = { path = "../../plugins-wasm/iot/iot-audit" }
+"mobile-audit" = { path = "../../plugins-wasm/mobile/mobile-audit" }
+"pii-leak-audit" = { path = "../../plugins-wasm/pii/pii-leak-audit" }
+"reputation-audit" = { path = "../../plugins-wasm/reputation/reputation-audit" }
+"code-audit" = { path = "../../plugins-wasm/sast/code-audit" }
+"dependency-audit" = { path = "../../plugins-wasm/sbom/dependency-audit" }
+"sbom-audit" = { path = "../../plugins-wasm/sbom/sbom-audit" }
+"waf-bypass-verify" = { path = "../../plugins-wasm/waf/waf-bypass-verify" }
