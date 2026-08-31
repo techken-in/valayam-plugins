@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$root = "C:\Users\venthan\Desktop\Project\Rust\valayam-plugins"
+$root = if ($PSScriptRoot) { $PSScriptRoot } else { "c:\Users\venthan\Desktop\Project\Rust\valayam\plugins_ext" }
 $workspaceRoot = "$root\plugins-wasm"
 $distDir = "$root\dist"
 $keyPath = "$root\keys\official_signer.pem"
@@ -36,6 +36,12 @@ foreach ($plugin in $plugins) {
     $tempDir = New-Item -ItemType Directory -Path "$workspaceRoot\temp_$plugin" -Force
     
     Copy-Item -Path $wasmFile -Destination "$tempDir\${wasmName}.wasm"
+    
+    # Copy plugin README.md if found
+    $readmeMatches = Get-ChildItem -Path "$workspaceRoot" -Recurse -File -Filter "README.md" | Where-Object { $_.Directory.Name -eq $plugin }
+    if ($readmeMatches) {
+        Copy-Item -Path $readmeMatches[0].FullName -Destination "$tempDir\README.md"
+    }
     
     $pluginYamlContent = @"
 name: "$plugin"
